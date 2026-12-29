@@ -1,0 +1,3 @@
+﻿Task,Selected Model,Primary Metric,Holdout Score,CV Mean,CV Std
+Regression,Linear Regression - Log Target,R2,0.6792076912107696,0.6759049608719837,0.08291756547478951
+Classification,Logistic Regression,ROC-AUC,0.7432084517045454,0.7389096708948765,0.022754927826015427
