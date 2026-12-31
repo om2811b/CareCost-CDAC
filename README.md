@@ -132,11 +132,16 @@ The project is currently under active development.
 - [x] Leaderboard scoring implementation
 - [x] Baseline evaluation reports
 - [x] Baseline notebook reproducibility
+- [x] Polynomial Regression
+- [x] Ridge, Lasso and Elastic Net
+- [x] Hyperparameter tuning using GridSearchCV
+- [x] Nested cross-validation
+- [x] Coefficient and feature selection analysis
+- [x] Advanced regression model comparison
+- [x] Advanced regression reproducibility
 
 ### Upcoming
 
-- [ ] Polynomial Regression
-- [ ] Ridge, Lasso and Elastic Net
 - [ ] Decision Trees
 - [ ] Bagging and Random Forest
 - [ ] AdaBoost and XGBoost
@@ -365,6 +370,124 @@ python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreproces
 - AdaBoost
 - XGBoost
 - Artificial Neural Networks
+
+## Advanced Regression Models
+
+This stage investigates nonlinear relationships, regularisation and automatic feature selection for annual insurance claim prediction.
+
+### Models Implemented
+
+- Polynomial Regression
+- Ridge Regression (L2)
+- Lasso Regression (L1)
+- Elastic Net Regression (L1 + L2)
+
+Each model was evaluated using both original
+and log-transformed claim targets.
+
+### Feature Transformation
+
+| Feature Group | Original | Transformed |
+|---|---:|---:|
+| Numerical | 9 | 54 |
+| Binary | 3 | 3 |
+| One-hot encoded | 30 | 30 |
+| Total processed features | 42 | 87 |
+
+Degree-two polynomial expansion was applied to numerical features inside the preprocessing pipeline.
+
+### Model Evaluation Strategy
+
+- 80:20 training-validation split
+- Five-fold cross-validation
+- GridSearchCV hyperparameter optimisation
+- Nested five-fold cross-validation for tuned models
+- Fold-specific imputation, encoding and scaling
+- Evaluation on the original claim scale
+
+### Regression Performance
+
+| Model | Holdout R² | CV R² Mean ± Std |
+|---|---:|---:|
+| Polynomial Log | 0.6733 | 0.6821 ± 0.0831 |
+| Ridge Log | 0.6733 | 0.6817 ± 0.0834 |
+| Lasso Log | 0.6745 | 0.6804 ± 0.0837 |
+| Elastic Net Log | 0.6744 | 0.6797 ± 0.0829 |
+| Linear Log | 0.6792 | 0.6759 ± 0.0829 |
+
+![Regression CV Comparison](reports/figures/19_regression_cv_comparison.png)
+
+### Impact of Target Transformation
+
+Log-transformed targets consistently improved
+cross-validation performance across the evaluated
+regression families.
+
+![Raw vs Log](reports/figures/20_raw_vs_log_performance.png)
+
+### Feature Selection
+
+| Model | Retained | Eliminated |
+|---|---:|---:|
+| Ridge Raw | 87 | 0 |
+| Ridge Log | 87 | 0 |
+| Lasso Raw | 53 | 34 |
+| Lasso Log | 80 | 7 |
+| Elastic Net Raw | 83 | 4 |
+| Elastic Net Log | 80 | 7 |
+
+![Feature Selection](reports/figures/23_feature_selection_comparison.png)
+
+### Key Findings
+
+- Polynomial Log achieved the highest mean CV R².
+- Ridge reduced coefficient magnitude while retaining
+  all processed features.
+- Lasso Raw eliminated 39.08% of processed features.
+- Elastic Net demonstrated combined regularisation
+  and feature selection.
+- Linear Log achieved the strongest holdout R².
+- High-value claims remain difficult to predict.
+
+### Selected Regression Candidate
+
+Polynomial Regression with a log-transformed target was selected as the leading regression candidate.
+
+| Metric | Value |
+|---|---:|
+| Holdout R² | 0.6733 |
+| CV R² | 0.6821 |
+| CV R² Standard Deviation | 0.0831 |
+| CV RMSE | 49.3153 |
+| CV MAE | 21.2650 |
+
+MAE and RMSE are expressed in thousands of INR.
+
+The improvement over Linear Log Regression was modest.
+The simpler linear model remains a competitive alternative.
+
+![Residual Analysis](reports/figures/24_polynomial_residual_analysis.png)
+
+### Reproducibility
+
+Run the following command from the project root after
+completing the baseline reproduction steps.
+
+```powershell
+python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=carecost-cdac --ExecutePreprocessor.timeout=3600 notebooks/05_advanced_regression.ipynb
+```
+
+### Advanced Regression Resources
+
+| Resource | Link |
+|---|---|
+| Notebook | [View notebook](notebooks/05_advanced_regression.ipynb) |
+| Model comparison | [View CSV](reports/advanced_regression/01_regression_comparison.csv) |
+| Model selection | [View CSV](reports/advanced_regression/02_regression_selection.csv) |
+| Fold results | [View CSV](reports/advanced_regression/03_fold_results.csv) |
+| Coefficients | [View CSV](reports/advanced_regression/04_coefficients.csv) |
+| Feature selection | [View CSV](reports/advanced_regression/05_feature_selection.csv) |
+| All reports | [View reports](reports/advanced_regression/) |
 
 ## Data Privacy
 

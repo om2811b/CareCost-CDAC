@@ -1,0 +1,7 @@
+﻿Model,Total Features,Selected,Eliminated,Eliminated (%)
+Ridge Raw,87,87,0,0.0
+Ridge Log,87,87,0,0.0
+Lasso Raw,87,53,34,39.08045977011494
+Lasso Log,87,80,7,8.045977011494253
+Elastic Net Raw,87,83,4,4.597701149425287
+Elastic Net Log,87,80,7,8.045977011494253
